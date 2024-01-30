@@ -5,8 +5,9 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
-using UnityEngine.Rendering.VirtualTexturing;
+
 using UnityEngine.ResourceManagement.AsyncOperations;
+using Image = UnityEngine.UI.Image;
 
 public class AddressableTest : MonoBehaviour
 {
@@ -34,6 +35,8 @@ public class AddressableTest : MonoBehaviour
     private const string ResourceFileName = "catalog_Data.json";
 
     private const string CACHE_PATH = "/Asset/";
+
+    private static Dictionary<string, Sprite> m_SpriteCache = new();
     
     private void Start()
     {
@@ -52,6 +55,11 @@ public class AddressableTest : MonoBehaviour
         SaveAssetToFile(handle.Result,filePath);
     }
     
+    /// <summary>
+    /// ROMにCacheする
+    /// </summary>
+    /// <param name="imageAsset"></param>
+    /// <param name="filePath"></param>
     private static void SaveAssetToFile(Sprite imageAsset,string filePath)
     {
         Texture2D texture = imageAsset.texture;
@@ -72,6 +80,24 @@ public class AddressableTest : MonoBehaviour
 
         Debug.Log("Texture saved to: " + filePath);
     }
+
+    /// <summary>
+    /// RAMにCacheする
+    /// </summary>
+    public static void LoadSprite(Image targetImage,string key,Action callBack)
+    {
+        if (m_SpriteCache.ContainsKey(key))
+        {
+            targetImage.sprite =m_SpriteCache[key];
+        }
+        else
+        {
+            callBack?.Invoke();
+        }
+        
+    }
+    
+    
     
     public static void CacheClear()
     {

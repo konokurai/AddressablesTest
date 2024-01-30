@@ -30,7 +30,7 @@ public class TestGroup : MonoBehaviour
     {
         AddressableTest.GetOperationHandle<Sprite>(m_KeyName).AsyncOperationHandle.Completed+= (_handle) =>
         {
-            m_StoreImage.sprite = _handle.Result;
+            AddressableTest.LoadSprite(m_StoreImage,m_KeyName, () => { m_StoreImage.sprite = _handle.Result;});
             AddressableTest.CacheLoadImageAsset(_handle,m_KeyName);
             
         };
