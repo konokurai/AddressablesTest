@@ -1,0 +1,2 @@
+# AddressablesTest
+Addressablesのテストで使う
