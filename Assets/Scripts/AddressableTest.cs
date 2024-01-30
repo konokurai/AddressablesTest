@@ -1,0 +1,129 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.AddressableAssets.ResourceLocators;
+using UnityEngine.Rendering.VirtualTexturing;
+using UnityEngine.ResourceManagement.AsyncOperations;
+
+public class AddressableTest : MonoBehaviour
+{
+    public class CustomAsyncOperation<T>
+    {
+        public AsyncOperationHandle<T> AsyncOperationHandle { get; }
+
+        public CustomAsyncOperation(AsyncOperationHandle<T> handle)
+        {
+            AsyncOperationHandle = handle;
+            handle.Completed += (_handle) =>
+            {
+                // 読み込み失敗
+                if (_handle.Status == AsyncOperationStatus.Failed)
+                {
+                    throw new InvalidOperationException("アドレッサブルアセットが読み込めませんでした。",_handle.OperationException);
+                }
+            };
+        }
+    }
+    
+    
+    private const string HTTPS = "https://dev01.scn-hbc-arrow.net/downloadresources/Test/Addressables/";
+
+    private const string ResourceFileName = "catalog_Data.json";
+
+    private const string CACHE_PATH = "/Asset/";
+    
+    private void Start()
+    {
+        StartCoroutine(ChangeRemoteCatalog());
+    }
+
+    public static  CustomAsyncOperation<T> GetOperationHandle<T>(string key)
+    {
+        var handle = Addressables.LoadAssetAsync<T>(key);
+        return new CustomAsyncOperation<T>(handle);
+    }
+
+    public static void CacheLoadImageAsset(AsyncOperationHandle<Sprite> handle,string Key)
+    {
+        string filePath = UnityEngine.AddressableAssets.Addressables.RuntimePath + CACHE_PATH+Key+".png";
+        SaveAssetToFile(handle.Result,filePath);
+    }
+    
+    private static void SaveAssetToFile(Sprite imageAsset,string filePath)
+    {
+        Texture2D texture = imageAsset.texture;
+
+        Texture2D uncompressedTexture = StreamIO.DuplicateTexture(texture);
+        
+        byte[] pngData = uncompressedTexture.EncodeToPNG();
+        
+        //ファイルの生成等
+        string directory = Path.GetDirectoryName(filePath);
+        if (!Directory.Exists(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+        
+        // ファイルにバイナリデータを保存
+        File.WriteAllBytes(filePath, pngData);
+
+        Debug.Log("Texture saved to: " + filePath);
+    }
+    
+    public static void CacheClear()
+    {
+        var res = Caching.ClearCache();
+        if (res)
+        {
+            Debug.Log($"Clear cache!");
+        }
+        else
+        {
+            Debug.Log($"Cache clear failed.");
+        }
+    }
+    
+    /// <summary>
+    /// カタログの取得
+    /// </summary>
+    /// <returns></returns>
+    private IEnumerator ChangeRemoteCatalog() {
+        Debug.Log($"ResourceURL {HTTPS}");
+
+        var newPath = HTTPS + ResourceFileName;
+        var handle = Addressables.LoadContentCatalogAsync(newPath, true);
+        handle.Completed += (_handle) => {
+            if (_handle.Status == AsyncOperationStatus.Succeeded) {
+                Debug.Log($"Add RemoteCatalog Paht : {newPath}");
+                Debug.Log($"{UnityEngine.AddressableAssets.Addressables.RuntimePath}");
+                //OnCatalogLoaded(_handle);
+            } else {
+                Debug.Log("通らなかった");
+            }
+        };
+        yield return handle;
+    }
+    
+    private void OnCatalogLoaded(AsyncOperationHandle<IResourceLocator> handle)
+    {
+        if (handle.Status == AsyncOperationStatus.Succeeded)
+        {
+            IResourceLocator resourceLocator = handle.Result;
+
+            // カタログ内のすべてのKeyを取得
+            foreach (var key in resourceLocator.Keys)
+            {
+                Debug.Log("Asset Key: " + key);
+            }
+        }
+        else
+        {
+            Debug.LogError("Failed to load catalog: " + handle.OperationException);
+        }
+    }
+    
+    
+}
