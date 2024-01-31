@@ -51,7 +51,7 @@ public class AddressableTest : MonoBehaviour
 
     public static void CacheLoadImageAsset(AsyncOperationHandle<Sprite> handle,string Key)
     {
-        string filePath = UnityEngine.AddressableAssets.Addressables.RuntimePath + CACHE_PATH+Key+".png";
+        string filePath = UnityEngine.AddressableAssets.Addressables.RuntimePath + CACHE_PATH+Key+".bytes";
         SaveAssetToFile(handle.Result,filePath);
     }
     
@@ -150,6 +150,43 @@ public class AddressableTest : MonoBehaviour
             Debug.LogError("Failed to load catalog: " + handle.OperationException);
         }
     }
+
+    public static Sprite LoadSpriteFormFile(string key)
+    {
+        string filePath = UnityEngine.AddressableAssets.Addressables.RuntimePath + CACHE_PATH + key + ".bytes";
+        
+        if (File.Exists(filePath))
+        {
+            // ファイルからバイナリデータを読み込んでSpriteに変換
+            byte[] spriteData = File.ReadAllBytes(filePath);
+            return DeserializeSprite(spriteData);
+        }
+        else
+        {
+            Debug.LogError("Sprite file not found: " + filePath);
+            return null;
+        }
+    }
+
+    private static Sprite DeserializeSprite(byte[] spriteData)
+    {
+        // バイトデータをTexture2Dに変換
+        Texture2D texture = LoadTextureFromBytes(spriteData);
+
+        // Texture2DからSpriteを作成
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
+
+        return sprite;
+        
+    }
     
+    private static Texture2D LoadTextureFromBytes(byte[] textureData)
+    {
+        // バイトデータをTexture2Dに変換
+        Texture2D texture = new Texture2D(2, 2);
+        texture.LoadImage(textureData); // LoadImageメソッドはPNG, JPEG, GIFなどに対応
+
+        return texture;
+    }
     
 }

@@ -9,12 +9,14 @@ public class TestGroup : MonoBehaviour
     [SerializeField] private Button m_GetAssetButton = null;
     [SerializeField] private TextMeshProUGUI m_ButtonText = null;
     [SerializeField] private Image m_StoreImage = null;
+    [SerializeField] private Image m_LoaclSprite = null; 
     [SerializeField] private string m_KeyName = null;
     
     public Button GetAssetButton => m_GetAssetButton;
     public Image StoreImage =>m_StoreImage;
     public string KeyName => m_KeyName;
-
+    
+    
     private void OnEnable()
     {
         m_GetAssetButton.onClick.AddListener(OnLoadAction);
@@ -32,7 +34,8 @@ public class TestGroup : MonoBehaviour
         {
             AddressableTest.LoadSprite(m_StoreImage,m_KeyName, () => { m_StoreImage.sprite = _handle.Result;});
             AddressableTest.CacheLoadImageAsset(_handle,m_KeyName);
-            
+
+            m_LoaclSprite.sprite=AddressableTest.LoadSpriteFormFile(m_KeyName);
         };
     }
 }
