@@ -20,7 +20,7 @@ public class RemortTestComponent : MonoBehaviour
         while (true)
         {
             count++;
-            m_Text.text = $"開始から{count}";
+            m_Text.text = $"Count:{count}";
             yield return new WaitForSeconds(1.0f);
         }
         

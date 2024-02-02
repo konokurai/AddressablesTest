@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class DebugLogDisplay : MonoBehaviour
 {
-    private const int MaxLogLines = 50; // 表示するログの最大行数
+    private const int MaxLogLines = 100; // 表示するログの最大行数
     private string logText = "";
     private GUIStyle guiStyle = new GUIStyle();
     private bool showLogInGame = false;

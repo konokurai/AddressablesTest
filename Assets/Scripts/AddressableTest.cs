@@ -125,7 +125,7 @@ public class AddressableTest : MonoBehaviour
             if (_handle.Status == AsyncOperationStatus.Succeeded) {
                 Debug.Log($"Add RemoteCatalog Paht : {newPath}");
                 Debug.Log($"{UnityEngine.AddressableAssets.Addressables.RuntimePath}");
-                //OnCatalogLoaded(_handle);
+                OnCatalogLoaded(_handle);
             } else {
                 Debug.Log("通らなかった");
             }
