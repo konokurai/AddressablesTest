@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,9 +14,12 @@ public class UiViewController : MonoBehaviour
 
     [SerializeField] private Transform m_PrefabContent = null;
 
+    [SerializeField] private TextMeshProUGUI m_CounterText = null;
+    
     private void Awake()
     {
         //LoadCountSystem();
+        StartCoroutine(TestShowText.CounterCorutine(m_CounterText));
     }
 
     private void OnEnable()

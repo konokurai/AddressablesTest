@@ -10,20 +10,7 @@ public class RemortTestComponent : MonoBehaviour
 
     void Start()
     {
-        StartCoroutine(TestCroutine());
-    }
-    
-    private IEnumerator TestCroutine()
-    {
-        long count = 0; 
-        
-        while (true)
-        {
-            count++;
-            m_Text.text = $"{count}";
-            yield return new WaitForSeconds(1.0f);
-        }
-        
+        StartCoroutine(TestShowText.CounterCorutine(m_Text));
     }
 
 }
