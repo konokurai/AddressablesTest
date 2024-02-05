@@ -15,7 +15,7 @@ public class UiViewController : MonoBehaviour
 
     private void Awake()
     {
-        LoadCountSystem();
+        //LoadCountSystem();
     }
 
     private void OnEnable()
