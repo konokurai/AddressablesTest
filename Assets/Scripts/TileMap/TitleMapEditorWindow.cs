@@ -56,15 +56,13 @@ public class TitleMapEditorWindow : EditorWindow
         GUILayout.BeginVertical(); // レイアウトグループを開始
         GridController();
         var mapGrid = CreateMapEditorGrid();
-
-        if (e.type == EventType.MouseDown && e.button == 0 && x >= 0 && x < gridSize && y >= 0 && y < gridSize)
-        {
-            if (GetClickRectIndex(mapGrid, out var index))
-            {
-                UpdateGrid(index);
-                Debug.Log($"Touch:{index.x},{index.y}\nTarget:{m_GridData[index.y][index.x]}");
-            }
+        
+        if (GetClickRectIndex(mapGrid, out var index)) 
+        { 
+            UpdateGrid(index); 
+            Debug.Log($"Touch:{index.x},{index.y}\nTarget:{m_GridData[index.y][index.x]}");
         }
+        
         GUILayout.EndVertical(); // レイアウトグループを終了
     }
 
