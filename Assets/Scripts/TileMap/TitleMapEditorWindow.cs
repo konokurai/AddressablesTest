@@ -21,14 +21,18 @@ public class TitleMapEditorWindow : EditorWindow
     private int m_TargetPiece = 0;
     private DefaultTileMapDataTable m_TileAssetData;
     private const string DEFAULT_ASSET_PATH = "Assets/ScriptableObject/DefaultTileMapDataTable.asset";
+
+    private static TileAssetEditorWindow m_TileAssetEditorWindow=null;
     
     [MenuItem("Tools/TileMapEditor")]
     public static void ShowWindow()
     {
         Rect rect = new Rect(0, 0, WINDOWSIZE_WIDTH, WINDOWSIZE_HEIGHT);
-        var window=GetWindow(typeof(TitleMapEditorWindow), false, "Tilemap Editor",true);
-        window.position = rect;
+        var mapWindow=GetWindow(typeof(TitleMapEditorWindow), false, "Tilemap Editor",true);
+        mapWindow.position = rect;
         
+        m_TileAssetEditorWindow = (TileAssetEditorWindow)GetWindow(typeof(TileAssetEditorWindow), false, "TileMap Asset", true);
+        (m_TileAssetEditorWindow as EditorWindow).position = new Rect(WINDOWSIZE_WIDTH, 0,WINDOWSIZE_WIDTH,WINDOWSIZE_HEIGHT);
     }
 
     private void CreateGUI()
@@ -95,15 +99,10 @@ public class TitleMapEditorWindow : EditorWindow
     {
         if(m_TileAssetData is null) return;
         
-        long num = m_TileAssetData.MapAssetDates[m_TargetPiece].Id;
+        long num = m_TileAssetEditorWindow.TargetId;
         Texture tex = null;
-        
-        //Addressableから画像を読み込むはマストな気配
-        AddressableTest.GetOperationHandle<Texture2D>(m_TileAssetData.MapAssetDates[m_TargetPiece].KeyName).AsyncOperationHandle.Completed+= (_handle) =>
-        {
-            m_AssetTableDictionary[num.ToString()] = _handle.Result;
-            m_GridData[index.y][index.x] = num;
-        };
+        m_AssetTableDictionary[num.ToString()] = m_TileAssetEditorWindow.m_MapAssetDates[num];
+        m_GridData[index.y][index.x] = num;
         
     }
     
