@@ -98,6 +98,7 @@ public class TitleMapEditorWindow : EditorWindow
         long num = m_TileAssetData.MapAssetDates[m_TargetPiece].Id;
         Texture tex = null;
         
+        //Addressableから画像を読み込むはマストな気配
         AddressableTest.GetOperationHandle<Texture2D>(m_TileAssetData.MapAssetDates[m_TargetPiece].KeyName).AsyncOperationHandle.Completed+= (_handle) =>
         {
             m_AssetTableDictionary[num.ToString()] = _handle.Result;
@@ -252,13 +253,13 @@ public class TitleMapEditorWindow : EditorWindow
         {
             return false;
         }
-        
+        int yPosOffset = 90;
         for (int y = 0; y < rects.Length; ++y)
         {
             Rect verticalRect = rects[y][0];
 
-            if (mousePos.y >= (verticalRect.y - m_ScrollPos.y) &&
-                mousePos.y < (verticalRect.yMax - m_ScrollPos.y))
+            if (mousePos.y >= (verticalRect.y + yPosOffset - m_ScrollPos.y) &&
+                mousePos.y < (verticalRect.yMax + yPosOffset - m_ScrollPos.y))
             {
                 clickRectIndex.y = y;
                 break;
@@ -289,7 +290,7 @@ public class TitleMapEditorWindow : EditorWindow
     }
     
     
-    //これはStaticでよさげ
+    //これはStaticでよさげ?
     private Texture2D TextureField(string name, Texture2D texture)
     {
         EditorGUI.BeginChangeCheck();
