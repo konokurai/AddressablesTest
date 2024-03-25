@@ -2,34 +2,32 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class UiViewController : MonoBehaviour
 {
-    [SerializeField] private List<TestGroup> m_TestGroups = new();
-
     [SerializeField] private Button m_CacheClearButton = null;
+    [SerializeField] private Button m_NextPageButton = null;
+    [SerializeField] private Button m_PrevPageButton = null;
 
-    [SerializeField] private Transform m_PrefabContent = null;
+    [SerializeField] private List<GameObject> m_PageGroup = null;
 
-    [SerializeField] private TextMeshProUGUI m_CounterText = null;
-    
-    private void Awake()
-    {
-        //LoadCountSystem();
-        StartCoroutine(TestShowText.CounterCorutine(m_CounterText));
-    }
+    private int m_PageCount = 0;
 
     private void OnEnable()
     {
+        UpdatePageButtonState();
         m_CacheClearButton.onClick.AddListener(OnCacheClearAction);
+        m_NextPageButton.onClick.AddListener(OnClickNextEvent);
+        m_PrevPageButton.onClick.AddListener(OnClickPrevEvent);
     }
 
     private void OnDisable()
     {
         m_CacheClearButton.onClick.RemoveListener(OnCacheClearAction);
+        m_NextPageButton.onClick.RemoveListener(OnClickNextEvent);
+        m_PrevPageButton.onClick.RemoveListener(OnClickPrevEvent);
     }
 
     private void OnCacheClearAction()
@@ -37,14 +35,26 @@ public class UiViewController : MonoBehaviour
         AddressableTest.CacheClear();
     }
 
-    private void LoadCountSystem()
+    private void OnClickNextEvent()
     {
-        AddressableTest.GetOperationHandle<GameObject>("CountObject").AsyncOperationHandle.Completed+= (_handle) =>
-        {
-            Instantiate(_handle.Result,m_PrefabContent);
-        };
-
+        m_PageCount++;
+        UpdatePageButtonState();
     }
-    
+
+    private void OnClickPrevEvent()
+    {
+        m_PageCount--;
+        UpdatePageButtonState();
+    }
+
+    private void UpdatePageButtonState()
+    {
+        for (int i = 0; i < m_PageGroup.Count; i++)
+        {
+            m_PageGroup[i].SetActive(i==m_PageCount);
+        }
+        m_NextPageButton.interactable = m_PageCount < m_PageGroup.Count-1;
+        m_PrevPageButton.interactable = m_PageCount > 0;
+    }
     
 }

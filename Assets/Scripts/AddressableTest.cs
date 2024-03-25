@@ -168,7 +168,7 @@ public class AddressableTest : MonoBehaviour
         }
     }
 
-    private static Sprite DeserializeSprite(byte[] spriteData)
+    public static Sprite DeserializeSprite(byte[] spriteData)
     {
         // バイトデータをTexture2Dに変換
         Texture2D texture = LoadTextureFromBytes(spriteData);
