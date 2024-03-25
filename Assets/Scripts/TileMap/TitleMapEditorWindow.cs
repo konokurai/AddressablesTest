@@ -20,7 +20,7 @@ public class TitleMapEditorWindow : EditorWindow
     
     private int m_TargetPiece = 0;
     private DefaultTileMapDataTable m_TileAssetData;
-    private const string DEFAULT_ASSET_PATH = "Assets/ScriptableObject/DefaultDefaultTileMapDataTable.asset";
+    private const string DEFAULT_ASSET_PATH = "Assets/ScriptableObject/DefaultTileMapDataTable.asset";
     
     [MenuItem("Tools/TileMapEditor")]
     public static void ShowWindow()
@@ -95,14 +95,15 @@ public class TitleMapEditorWindow : EditorWindow
     {
         if(m_TileAssetData is null) return;
         
-        
         long num = m_TileAssetData.MapAssetDates[m_TargetPiece].Id;
         Texture tex = null;
-
-        tex = m_TileAssetData.MapAssetDates[m_TargetPiece].TileTexture;
-
-        m_AssetTableDictionary[num.ToString()] = tex;
-        m_GridData[index.y][index.x] = num;
+        
+        AddressableTest.GetOperationHandle<Texture2D>(m_TileAssetData.MapAssetDates[m_TargetPiece].KeyName).AsyncOperationHandle.Completed+= (_handle) =>
+        {
+            m_AssetTableDictionary[num.ToString()] = _handle.Result;
+            m_GridData[index.y][index.x] = num;
+        };
+        
     }
     
     /// <summary>

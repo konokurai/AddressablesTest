@@ -12,5 +12,5 @@ public class DefaultTileMapDataTable : ScriptableObject
 public class MapAssetData
 {
     public long Id;
-    public Texture2D TileTexture;
+    public string KeyName;
 } 
