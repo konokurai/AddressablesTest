@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEditor;
 using UnityEditorInternal;
@@ -7,21 +8,22 @@ using Object = UnityEngine.Object;
 
 public class TitleMapEditorWindow : EditorWindow
 {
-    private const int gridSize = 50; // グリッドサイズ
+    private const int GRIDSIZE = 50; // グリッドサイズ
     private const int WINDOWSIZE_WIDTH = 1200;
     private const int WINDOWSIZE_HEIGHT = 1000;
+    private const string DEFAULT_ASSET_PATH = "Assets/ScriptableObject/DefaultTileMapDataTable.asset";
     
     private Vector2Int m_GridCount = new(10, 10);
     private Vector2 m_ScrollPos = Vector2.zero;
+    private int m_Scaling = 100;
+    private float GridSize => GRIDSIZE * (m_Scaling / 100.0f);
     
     private Texture2D[] tiles; 
     private long[][] m_GridData = null;
     private Dictionary<string, Texture> m_AssetTableDictionary = new();
     
-    private int m_TargetPiece = 0;
     private DefaultTileMapDataTable m_TileAssetData;
-    private const string DEFAULT_ASSET_PATH = "Assets/ScriptableObject/DefaultTileMapDataTable.asset";
-
+    
     private static TileAssetEditorWindow m_TileAssetEditorWindow=null;
     
     [MenuItem("Tools/TileMapEditor")]
@@ -50,8 +52,8 @@ public class TitleMapEditorWindow : EditorWindow
     {
         Event e = Event.current;
         Vector2 mousePos = e.mousePosition;
-        int x = Mathf.FloorToInt(mousePos.x / gridSize);
-        int y = Mathf.FloorToInt(mousePos.y / gridSize);
+        int x = Mathf.FloorToInt(mousePos.x / GridSize);
+        int y = Mathf.FloorToInt(mousePos.y / GridSize);
 
         GUILayout.BeginVertical(); // レイアウトグループを開始
         GridController();
@@ -89,7 +91,7 @@ public class TitleMapEditorWindow : EditorWindow
             }
         }
         
-        m_TargetPiece = EditorGUILayout.IntField("選択要素", m_TargetPiece);
+        m_Scaling = EditorGUILayout.IntField("拡縮倍率(%)", m_Scaling);
         
     }
     
@@ -98,8 +100,10 @@ public class TitleMapEditorWindow : EditorWindow
         if(m_TileAssetData is null) return;
         
         long num = m_TileAssetEditorWindow.TargetId;
-        Texture tex = null;
-        m_AssetTableDictionary[num.ToString()] = m_TileAssetEditorWindow.m_MapAssetDates[num];
+        Texture tex = m_TileAssetEditorWindow.m_MapAssetDates.FirstOrDefault(data => data.Key == num).Value;
+        
+        m_AssetTableDictionary[num.ToString()] = tex;
+        
         m_GridData[index.y][index.x] = num;
         
     }
@@ -109,13 +113,21 @@ public class TitleMapEditorWindow : EditorWindow
     /// </summary>
     private Rect[][] CreateMapEditorGrid()
     {
-        Rect[][] mapGrid = CreateGrid(m_GridCount, gridSize);
+        Rect[][] mapGrid = CreateGrid(m_GridCount, GridSize);
 
         EditorGUILayout.Space(10);
-        using (EditorGUILayout.ScrollViewScope scroll = new(m_ScrollPos, false, true, GUILayout.MaxWidth(gridSize * m_GridCount.x + gridSize + 25)))
+        using (EditorGUILayout.ScrollViewScope scroll = new(m_ScrollPos, false, true, GUILayout.MaxWidth(GridSize * m_GridCount.x + GridSize + 25)))
         {
-            GUILayout.Box("", GUILayout.Width(gridSize * m_GridCount.x + gridSize), GUILayout.Height(gridSize * m_GridCount.y + gridSize));
-            m_ScrollPos = scroll.scrollPosition;
+            GUILayout.Box("", GUILayout.Width(GridSize * m_GridCount.x + GridSize), GUILayout.Height(GridSize * m_GridCount.y + GridSize));
+            var ev = Event.current;
+            if (!ev.control)
+            {
+                m_ScrollPos = scroll.scrollPosition;
+            }
+            else
+            {
+                ChangeScaling(ev);
+            }
             DrawRectMap(mapGrid);
         }
 
@@ -139,8 +151,8 @@ public class TitleMapEditorWindow : EditorWindow
             for (int x = 0; x < gridCount.x; ++x)
             {
                 Vector2 pos = new Vector2(x, y) * gridCellSize;
-                pos += new Vector2(gridSize,gridSize);
-                Rect gridRect = new(pos, new Vector2(gridSize, gridSize));
+                pos += new Vector2(GridSize,GridSize);
+                Rect gridRect = new(pos, new Vector2(GridSize, GridSize));
                 createRect[y][x] = gridRect;
             }
         }
@@ -163,7 +175,7 @@ public class TitleMapEditorWindow : EditorWindow
         for (int y = 0; y < rects.Length; ++y)
         {
             Rect rowLabel = rects[y][0];
-            rowLabel.width = gridSize;
+            rowLabel.width = GridSize;
             rowLabel.x -= rowLabel.width;
 
             for (int x = 0; x < rects[y].Length; ++x)
@@ -186,7 +198,7 @@ public class TitleMapEditorWindow : EditorWindow
                     continue;
                 }
                 Rect columnLabel = rects[0][x];
-                columnLabel.height = gridSize;
+                columnLabel.height = GridSize;
                 columnLabel.y -= columnLabel.height;
             }
         }
@@ -217,21 +229,23 @@ public class TitleMapEditorWindow : EditorWindow
     private bool GetClickRectIndex(Rect[][] rects, out Vector2Int clickRectIndex)
     {
         clickRectIndex = new(-1, -1);
-
+        
+        var ev = Event.current;
+        
+        
         if (rects == null ||
             rects.Length == 0 ||
             rects[0].Length == 0)
         {
             return false;
         }
-
-        var ev = Event.current;
+        
         if (ev.type != EventType.MouseDown &&
             ev.type != EventType.MouseDrag)
         {
             return false;
         }
-
+        
         Vector2 mousePos = ev.mousePosition;
 
         for (int x = 0; x < rects[0].Length; ++x)
@@ -285,27 +299,19 @@ public class TitleMapEditorWindow : EditorWindow
         }
         m_GridData = data;
     }
-    
-    
-    //これはStaticでよさげ?
-    private Texture2D TextureField(string name, Texture2D texture)
-    {
-        EditorGUI.BeginChangeCheck();
-        
-        GUILayout.BeginVertical();
-        var style = new GUIStyle(GUI.skin.label);
-        style.alignment = TextAnchor.UpperCenter;
-        style.fixedWidth = 70;
-        GUILayout.Label(name, style);
-        var result = (Texture2D)EditorGUILayout.ObjectField(texture, typeof(Texture2D), false, GUILayout.Width(70), GUILayout.Height(70));
-        GUILayout.EndVertical();
 
-        if (EditorGUI.EndChangeCheck())
+    private void ChangeScaling(Event inputEvent)
+    {
+        if (inputEvent is null)
         {
-            Repaint();
+            return;
         }
         
-        return result;
+        if (inputEvent.isScrollWheel&&inputEvent.control)
+        {
+            m_Scaling += (int)inputEvent.delta.y;
+            inputEvent.Use();
+        }
     }
     
 }

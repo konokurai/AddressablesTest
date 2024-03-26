@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: DefaultTileMapDataTable
   m_EditorClassIdentifier: 
   MapAssetDates:
-  - Id: 0
-    KeyName: 
   - Id: 1
     KeyName: MikiHoshii
   - Id: 2

@@ -31,6 +31,7 @@ public class TileAssetEditorWindow : EditorWindow
 
     private void OnGUI()
     {
+        ShowDeleteButton();
         ShowAssetButtons();
     }
 
@@ -54,6 +55,14 @@ public class TileAssetEditorWindow : EditorWindow
             GUILayout.EndHorizontal();
         }
         GUILayout.EndVertical();
+    }
+
+    private void ShowDeleteButton()
+    {
+        if (GUILayout.Button("無し\n(ランダム生成)",GUILayout.Width(120), GUILayout.Height(120)))
+        {
+            TargetId = 0;
+        }
     }
     
     private void CreateAssetButton(long id,Texture texture)
