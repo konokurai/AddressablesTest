@@ -11,7 +11,6 @@ public class TitleMapEditorWindow : EditorWindow
     private const int GRIDSIZE = 50; // グリッドサイズ
     private const int WINDOWSIZE_WIDTH = 1200;
     private const int WINDOWSIZE_HEIGHT = 1000;
-    private const string DEFAULT_ASSET_PATH = "Assets/ScriptableObject/DefaultTileMapDataTable.asset";
     
     private Vector2Int m_GridCount = new(10, 10);
     private Vector2 m_ScrollPos = Vector2.zero;
@@ -21,8 +20,6 @@ public class TitleMapEditorWindow : EditorWindow
     private Texture2D[] tiles; 
     private long[][] m_GridData = null;
     private Dictionary<string, Texture> m_AssetTableDictionary = new();
-    
-    private DefaultTileMapDataTable m_TileAssetData;
     
     private static TileAssetEditorWindow m_TileAssetEditorWindow=null;
     
@@ -40,7 +37,6 @@ public class TitleMapEditorWindow : EditorWindow
     private void CreateGUI()
     {
         InitializeGridData();
-        m_TileAssetData = AssetDatabase.LoadAssetAtPath<DefaultTileMapDataTable>(DEFAULT_ASSET_PATH);
     }
 
     private void OnEnable()
@@ -79,7 +75,6 @@ public class TitleMapEditorWindow : EditorWindow
 
     private void GridController()
     {
-        m_TileAssetData = (DefaultTileMapDataTable)EditorGUILayout.ObjectField("", m_TileAssetData, typeof(DefaultAsset), false);
         
         using (EditorGUI.ChangeCheckScope change=new())
         {
@@ -97,8 +92,6 @@ public class TitleMapEditorWindow : EditorWindow
     
     private void UpdateGrid(Vector2Int index)
     {
-        if(m_TileAssetData is null) return;
-        
         long num = m_TileAssetEditorWindow.TargetId;
         Texture tex = m_TileAssetEditorWindow.m_MapAssetDates.FirstOrDefault(data => data.Key == num).Value;
         
