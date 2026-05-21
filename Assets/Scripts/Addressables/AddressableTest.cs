@@ -15,6 +15,7 @@ public class AddressableTest : MonoBehaviour
     {
         public AsyncOperationHandle<T> AsyncOperationHandle { get; }
 
+
         public CustomAsyncOperation(AsyncOperationHandle<T> handle)
         {
             AsyncOperationHandle = handle;
@@ -32,7 +33,7 @@ public class AddressableTest : MonoBehaviour
         {
             if (AsyncOperationHandle.IsValid())
             {
-                Addressables.Release(AsyncOperationHandle);
+                Addressables.Release(AsyncOperationHandle);//ハンドルの解放
             }
         }
     }
